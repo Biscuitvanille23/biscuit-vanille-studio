@@ -44,8 +44,21 @@ function isTopologyFailure(error: unknown): boolean {
     && error.message.includes('changes topology between height layers');
 }
 
+/**
+ * Degenerate offsets (hairline details at a given ladder step) can leave the
+ * engine unable to measure a wall width at all. Its root cause is still a
+ * too-fine detail for the requested wall, so keep stepping the ladder down.
+ */
+function isThicknessMeasurementFailure(error: unknown): boolean {
+  return error instanceof CutterGenerationError
+    && error.code === 'INVALID_GEOMETRY'
+    && error.details?.field === 'wallThickness'
+    && error.message.includes('could not be measured');
+}
+
 function isAdaptableFailure(error: unknown): boolean {
-  return isThinDetailFailure(error) || isTopologyFailure(error);
+  return isThinDetailFailure(error) || isTopologyFailure(error)
+    || isThicknessMeasurementFailure(error);
 }
 
 /** Next softer setting, or null when both printable floors are reached. */
@@ -142,6 +155,7 @@ export function createAutoAdaptedCutterRecipe(
           : undefined;
         throw tooFineDetailsError(width);
       }
+      // A non-adaptable failure keeps its original error untouched.
       throw lastError;
     }
   } satisfies BaseCutterRecipe);

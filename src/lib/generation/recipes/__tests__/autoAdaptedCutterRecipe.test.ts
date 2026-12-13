@@ -21,6 +21,14 @@ function topologyError(): CutterGenerationError {
   );
 }
 
+function measurementError(): CutterGenerationError {
+  return new CutterGenerationError(
+    'INVALID_GEOMETRY',
+    'The wall thickness could not be measured from the generated contours.',
+    { field: 'wallThickness', value: 0 }
+  );
+}
+
 type CutterDocument = Parameters<typeof cutterRecipe.generate>[0];
 
 function documentWith(parameters: Partial<CutterDesignParameters>): CutterDocument {
@@ -109,6 +117,27 @@ describe('createAutoAdaptedCutterRecipe', () => {
     expect(seen[1].taperAngle).toBe(7);
     expect(seen[1].wallThickness).toBe(0.8);
     expect(onAdapted).toHaveBeenCalledWith({ wallThickness: 0.8, taperAngle: 7, attempts: 2 });
+  });
+
+  it('retries thickness-measurement failures down the ladder before a clear error', async () => {
+    const seen: CutterDesignParameters[] = [];
+    const base = baseRecipe(async candidate => {
+      seen.push({ ...candidate.parameters });
+      if (seen.length < 3) throw measurementError();
+      return [];
+    });
+    const onAdapted = vi.fn();
+    const recipe = createAutoAdaptedCutterRecipe(base, onAdapted);
+    await recipe.generate(documentWith({ taperAngle: 10, wallThickness: 0.8 }), context());
+    expect(seen.map(parameters => parameters.taperAngle)).toEqual([10, 7, 5]);
+    expect(onAdapted).toHaveBeenCalledWith({ wallThickness: 0.8, taperAngle: 5, attempts: 3 });
+  });
+
+  it('translates an exhausted measurement failure into the clear French detail error', async () => {
+    const base = baseRecipe(async () => { throw measurementError(); });
+    const recipe = createAutoAdaptedCutterRecipe(base);
+    await expect(recipe.generate(documentWith({ taperAngle: 0, wallThickness: 0.4 }), context()))
+      .rejects.toThrow(/0,4 mm/);
   });
 
   it('rethrows unresolved topology errors instead of a misleading fine-detail message', async () => {
