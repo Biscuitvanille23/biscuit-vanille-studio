@@ -175,9 +175,9 @@ function generate3MFModel(
   return `<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:ccd="${CUSTOM_METADATA_NAMESPACE}">
   <metadata name="Title">Cookie Cutter</metadata>
-  <metadata name="Designer">Cookie Cutter Designer</metadata>
+  <metadata name="Designer">Biscuit Vanille Studio</metadata>
   <metadata name="Description">Validated 3D-printable cookie cutter</metadata>
-  <metadata name="Application">Cookie Cutter Designer</metadata>
+  <metadata name="Application">Biscuit Vanille Studio</metadata>
 ${params ? `  <metadata name="ccd:WallThickness" preserve="1">${params.wallThickness}</metadata>
   <metadata name="ccd:CuttingHeight" preserve="1">${params.cuttingHeight}</metadata>` : ''}
   <resources>

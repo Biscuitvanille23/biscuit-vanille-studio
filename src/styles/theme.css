@@ -1,5 +1,5 @@
 /* ============================================
-   COOKIE CUTTER DESIGNER - MODERN THEME
+   BISCUIT VANILLE STUDIO - THEME
    ============================================ */
 
 /* ============================================
@@ -7,93 +7,93 @@
    ============================================ */
 
 :root {
-  /* ===== Colors - Primary ===== */
-  --color-primary-50: #eff6ff;
-  --color-primary-100: #dbeafe;
-  --color-primary-200: #bfdbfe;
-  --color-primary-300: #93c5fd;
-  --color-primary-400: #60a5fa;
-  --color-primary-500: #3b82f6;
-  --color-primary-600: #2563eb;
-  --color-primary-700: #1d4ed8;
-  --color-primary-800: #1e40af;
-  --color-primary-900: #1e3a8a;
+  /* ===== Colors - Primary (Brun doux) ===== */
+  --color-primary-50: #faf6f0;
+  --color-primary-100: #f0e7da;
+  --color-primary-200: #e0cfb8;
+  --color-primary-300: #cbaf8e;
+  --color-primary-400: #b69066;
+  --color-primary-500: #a5794f;
+  --color-primary-600: #8f6440;
+  --color-primary-700: #745134;
+  --color-primary-800: #5a3f28;
+  --color-primary-900: #422e1d;
 
-  /* ===== Colors - Secondary (Green) ===== */
-  --color-secondary-50: #f0fdf4;
-  --color-secondary-100: #dcfce7;
-  --color-secondary-200: #bbf7d0;
-  --color-secondary-300: #86efac;
-  --color-secondary-400: #4ade80;
-  --color-secondary-500: #22c55e;
-  --color-secondary-600: #16a34a;
-  --color-secondary-700: #15803d;
-  --color-secondary-800: #166534;
-  --color-secondary-900: #14532d;
+  /* ===== Colors - Secondary (Beige / crème) ===== */
+  --color-secondary-50: #fdfaf4;
+  --color-secondary-100: #f9f2e4;
+  --color-secondary-200: #f2e5cd;
+  --color-secondary-300: #e7d3ab;
+  --color-secondary-400: #dabf8c;
+  --color-secondary-500: #cba970;
+  --color-secondary-600: #b58f56;
+  --color-secondary-700: #97744a;
+  --color-secondary-800: #7a5c3d;
+  --color-secondary-900: #5e4730;
 
-  /* ===== Colors - Accent (Orange) ===== */
-  --color-accent-50: #fff7ed;
-  --color-accent-100: #ffedd5;
-  --color-accent-200: #fed7aa;
-  --color-accent-300: #fdba74;
-  --color-accent-400: #fb923c;
-  --color-accent-500: #f97316;
-  --color-accent-600: #ea580c;
-  --color-accent-700: #c2410c;
-  --color-accent-800: #9a3412;
-  --color-accent-900: #7c2d12;
+  /* ===== Colors - Accent (Vieux rose poudré) ===== */
+  --color-accent-50: #fbf3f1;
+  --color-accent-100: #f7e5e1;
+  --color-accent-200: #efccc6;
+  --color-accent-300: #e3aaa1;
+  --color-accent-400: #d4887d;
+  --color-accent-500: #c46c60;
+  --color-accent-600: #a9544b;
+  --color-accent-700: #8a423c;
+  --color-accent-800: #6d3531;
+  --color-accent-900: #542b28;
 
-  /* ===== Colors - Neutral (Gray) ===== */
-  --color-gray-50: #f8fafc;
-  --color-gray-100: #f1f5f9;
-  --color-gray-200: #e2e8f0;
-  --color-gray-300: #cbd5e1;
-  --color-gray-400: #94a3b8;
-  --color-gray-500: #64748b;
-  --color-gray-600: #475569;
-  --color-gray-700: #334155;
-  --color-gray-800: #1e293b;
-  --color-gray-900: #0f172a;
+  /* ===== Colors - Neutral (Taupe / lin) ===== */
+  --color-gray-50: #faf8f4;
+  --color-gray-100: #f1ece3;
+  --color-gray-200: #e3dbcc;
+  --color-gray-300: #cfc3ae;
+  --color-gray-400: #ada086;
+  --color-gray-500: #8d8069;
+  --color-gray-600: #6f6453;
+  --color-gray-700: #544c3f;
+  --color-gray-800: #3a352c;
+  --color-gray-900: #262219;
 
   /* ===== Colors - Semantic ===== */
-  --color-success: #22c55e;
-  --color-warning: #f59e0b;
-  --color-error: #ef4444;
-  --color-error-strong: #b91c1c;
-  --color-error-light: #fef2f2;
-  --color-info: #3b82f6;
+  --color-success: #5f8c4f;
+  --color-warning: #c98a2e;
+  --color-error: #b04a3e;
+  --color-error-strong: #8a3328;
+  --color-error-light: #f9ece8;
+  --color-info: #8f6440;
 
   /* ===== Semantic surfaces and text ===== */
   color-scheme: light;
-  --surface-app: #f1f5f9;
-  --surface-panel: #f8fafc;
-  --surface-card: #ffffff;
-  --surface-elevated: #ffffff;
-  --surface-sidebar: #0f172a;
-  --surface-sidebar-hover: rgba(255, 255, 255, 0.1);
-  --surface-sidebar-active: rgba(59, 130, 246, 0.18);
-  --surface-viewer-start: #f8fafc;
-  --surface-viewer-end: #e2e8f0;
-  --surface-input: #ffffff;
-  --surface-muted: #f1f5f9;
-  --surface-callout: #eff6ff;
-  --surface-success: #f0fdf4;
-  --surface-warning: #fffbeb;
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #64748b;
-  --text-on-brand: #ffffff;
-  --text-error: #9b2c2c;
-  --text-success: #166534;
-  --text-warning: #92400e;
-  --text-link: #1d4ed8;
-  --text-on-sidebar: #cbd5e1;
-  --border-default: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --focus-ring: rgba(59, 130, 246, 0.35);
-  --viewer-scene: #f0f0f0;
-  --viewer-grid-center: #64748b;
-  --viewer-grid: #cbd5e1;
+  --surface-app: #f6f1e7;
+  --surface-panel: #faf6ee;
+  --surface-card: #fffdf8;
+  --surface-elevated: #fffdf8;
+  --surface-sidebar: #3a2e20;
+  --surface-sidebar-hover: rgba(255, 251, 243, 0.1);
+  --surface-sidebar-active: rgba(212, 136, 125, 0.22);
+  --surface-viewer-start: #faf6ee;
+  --surface-viewer-end: #e9e0cf;
+  --surface-input: #fffdf9;
+  --surface-muted: #f1ece3;
+  --surface-callout: #f7f0e2;
+  --surface-success: #eef3e6;
+  --surface-warning: #faf0dd;
+  --text-primary: #33291c;
+  --text-secondary: #54493a;
+  --text-muted: #7c6f5d;
+  --text-on-brand: #fffdf8;
+  --text-error: #8a3328;
+  --text-success: #44652f;
+  --text-warning: #7c5511;
+  --text-link: #745134;
+  --text-on-sidebar: #e3d9c8;
+  --border-default: #e3dbcc;
+  --border-strong: #cfc3ae;
+  --focus-ring: rgba(196, 108, 96, 0.4);
+  --viewer-scene: #f1ebe0;
+  --viewer-grid-center: #a4977f;
+  --viewer-grid: #d6cab5;
 
   /* ===== Spacing ===== */
   --spacing-0: 0;
@@ -109,7 +109,8 @@
   --spacing-16: 4rem;     /* 64px */
 
   /* ===== Typography ===== */
-  --font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+  --font-family-base: 'Alegreya Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+  --font-family-display: 'Alegreya', Georgia, 'Times New Roman', serif;
   --font-family-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', monospace;
 
   --font-size-xs: 0.75rem;      /* 12px */
@@ -180,47 +181,47 @@
 :root.dark-mode {
   color-scheme: dark;
 
-  /* Colors - Gray (inverted) */
-  --color-gray-50: #0f172a;
-  --color-gray-100: #1e293b;
-  --color-gray-200: #334155;
-  --color-gray-300: #475569;
-  --color-gray-400: #64748b;
-  --color-gray-500: #94a3b8;
-  --color-gray-600: #cbd5e1;
-  --color-gray-700: #e2e8f0;
-  --color-gray-800: #f1f5f9;
-  --color-gray-900: #f8fafc;
+  /* Colors - Neutral (inverted) */
+  --color-gray-50: #262219;
+  --color-gray-100: #3a352c;
+  --color-gray-200: #544c3f;
+  --color-gray-300: #6f6453;
+  --color-gray-400: #8d8069;
+  --color-gray-500: #ada086;
+  --color-gray-600: #cfc3ae;
+  --color-gray-700: #e3dbcc;
+  --color-gray-800: #f1ece3;
+  --color-gray-900: #faf8f4;
 
-  --surface-app: #020617;
-  --surface-panel: #0f172a;
-  --surface-card: #1e293b;
-  --surface-elevated: #1e293b;
-  --surface-sidebar: #020617;
-  --surface-sidebar-hover: rgba(148, 163, 184, 0.14);
-  --surface-sidebar-active: rgba(96, 165, 250, 0.2);
-  --surface-viewer-start: #111827;
-  --surface-viewer-end: #0f172a;
-  --surface-input: #0f172a;
-  --surface-muted: #334155;
-  --surface-callout: #172554;
-  --surface-success: #052e16;
-  --surface-warning: #451a03;
-  --text-primary: #f8fafc;
-  --text-secondary: #e2e8f0;
-  --text-muted: #94a3b8;
-  --text-error: #fca5a5;
-  --text-success: #86efac;
-  --text-warning: #fcd34d;
-  --text-link: #93c5fd;
-  --text-on-sidebar: #cbd5e1;
-  --border-default: #334155;
-  --border-strong: #475569;
-  --focus-ring: rgba(96, 165, 250, 0.45);
-  --viewer-scene: #111827;
-  --viewer-grid-center: #94a3b8;
-  --viewer-grid: #334155;
-  --color-error-light: #450a0a;
+  --surface-app: #1e1913;
+  --surface-panel: #262019;
+  --surface-card: #2f2820;
+  --surface-elevated: #2f2820;
+  --surface-sidebar: #171310;
+  --surface-sidebar-hover: rgba(227, 219, 200, 0.12);
+  --surface-sidebar-active: rgba(212, 136, 125, 0.28);
+  --surface-viewer-start: #262019;
+  --surface-viewer-end: #1a1611;
+  --surface-input: #201b15;
+  --surface-muted: #3a352c;
+  --surface-callout: #322a20;
+  --surface-success: #26301e;
+  --surface-warning: #362a14;
+  --text-primary: #f2ece0;
+  --text-secondary: #e0d7c6;
+  --text-muted: #b3a68f;
+  --text-error: #e8a79c;
+  --text-success: #b5cf9e;
+  --text-warning: #e5c27c;
+  --text-link: #dcb98f;
+  --text-on-sidebar: #e3d9c8;
+  --border-default: #443c30;
+  --border-strong: #5c5243;
+  --focus-ring: rgba(212, 136, 125, 0.5);
+  --viewer-scene: #262019;
+  --viewer-grid-center: #8d8069;
+  --viewer-grid: #443c30;
+  --color-error-light: #3a221d;
 }
 
 /* ============================================

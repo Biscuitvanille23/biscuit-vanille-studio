@@ -66,7 +66,7 @@
     <p>
       La clé est conservée dans ce navigateur jusqu’à sa suppression. Elle est envoyée directement à Google
       lors de sa validation ou de l’utilisation de Gemini. Selon la fonctionnalité, des données pertinentes
-      du dessin ou du SVG peuvent aussi être envoyées. Aucun serveur applicatif de Cookie Cutter Designer ne reçoit votre clé.
+      du dessin ou du SVG peuvent aussi être envoyées. Aucun serveur applicatif de Biscuit Vanille Studio ne reçoit votre clé.
     </p>
   </div>
 

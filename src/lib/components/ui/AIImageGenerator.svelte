@@ -292,7 +292,7 @@
 
   textarea:focus {
     outline: none;
-    border-color: #667eea;
+    border-color: var(--color-accent-600);
   }
 
   textarea:disabled {
@@ -320,14 +320,14 @@
   }
 
   .btn-primary {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, var(--color-accent-500) 0%, var(--color-accent-700) 100%);
     color: white;
     flex: 1;
   }
 
   .btn-primary:hover:not(:disabled) {
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    box-shadow: 0 4px 12px rgba(196, 108, 96, 0.4);
   }
 
   .btn-primary:disabled {
@@ -392,9 +392,9 @@
   }
 
   .chip:hover:not(:disabled) {
-    background: #667eea;
+    background: var(--color-accent-600);
     color: white;
-    border-color: #667eea;
+    border-color: var(--color-accent-600);
   }
 
   .chip:disabled {

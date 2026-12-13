@@ -326,23 +326,23 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.75rem 1rem;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, var(--color-accent-500) 0%, var(--color-accent-700) 100%);
     color: white;
     border: none;
     border-radius: 8px;
     cursor: pointer;
     font-weight: 500;
     transition: transform 0.2s, box-shadow 0.2s;
-    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    box-shadow: 0 2px 8px rgba(196, 108, 96, 0.3);
   }
 
   .ai-toggle:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    box-shadow: 0 4px 12px rgba(196, 108, 96, 0.4);
   }
 
   .ai-toggle.active {
-    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    background: linear-gradient(135deg, var(--color-accent-700) 0%, var(--color-accent-500) 100%);
   }
 
   .badge {
@@ -430,8 +430,8 @@
   }
 
   .tab.active {
-    color: #667eea;
-    border-bottom: 2px solid #667eea;
+    color: var(--color-accent-600);
+    border-bottom: 2px solid var(--color-accent-600);
   }
 
   .tab-content {
@@ -446,7 +446,7 @@
   .btn-primary {
     width: 100%;
     padding: 0.75rem;
-    background: #667eea;
+    background: var(--color-accent-600);
     color: white;
     border: none;
     border-radius: 6px;
@@ -456,7 +456,7 @@
   }
 
   .btn-primary:hover:not(:disabled) {
-    background: #5568d3;
+    background: var(--color-accent-700);
   }
 
   .btn-primary:disabled {
@@ -538,6 +538,6 @@
   }
 
   .powered-by strong {
-    color: #667eea;
+    color: var(--color-accent-600);
   }
 </style>

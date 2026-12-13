@@ -967,8 +967,8 @@
       <div class="logo-section">
         <span class="logo-icon">🍪</span>
         <div class="logo-text">
-          <h1>Cookie Cutter Designer</h1>
-          <p class="tagline">Créez des emporte-pièces imprimables en 3D</p>
+          <h1>Biscuit Vanille Studio</h1>
+          <p class="tagline">L’atelier de vos emporte-pièces imprimables en 3D</p>
         </div>
       </div>
       <div class="header-actions">
@@ -1564,7 +1564,7 @@
      HEADER - MODERN DESIGN
      ============================================ */
   .modern-header {
-    background: linear-gradient(135deg, var(--color-primary-600) 0%, var(--color-primary-700) 100%);
+    background: linear-gradient(135deg, var(--color-primary-700) 0%, var(--color-primary-900) 100%);
     box-shadow: var(--shadow-lg);
     z-index: var(--z-sticky);
     flex-shrink: 0;
@@ -1598,16 +1598,18 @@
 
   .logo-text h1 {
     margin: 0;
+    font-family: var(--font-family-display);
     font-size: var(--font-size-lg);
-    font-weight: var(--font-weight-bold);
-    color: white;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.02em;
+    color: var(--text-on-brand);
     line-height: 1.2;
   }
 
   .tagline {
     margin: 0;
     font-size: var(--font-size-xs);
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(255, 251, 243, 0.85);
     font-weight: var(--font-weight-normal);
   }
 
@@ -1618,7 +1620,7 @@
   }
 
   .current-file {
-    color: rgba(255, 255, 255, 0.95);
+    color: rgba(255, 251, 243, 0.95);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
     max-width: 200px;
@@ -1752,17 +1754,17 @@
 
   /* AI Button Special Styling */
   .category-btn.ai-btn:hover {
-    background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
-    color: #a78bfa;
+    background: rgba(196, 108, 96, 0.14);
+    color: var(--color-accent-400);
   }
 
   .category-btn.ai-btn.active {
-    background: linear-gradient(135deg, rgba(102, 126, 234, 0.3) 0%, rgba(118, 75, 162, 0.3) 100%);
-    color: #a78bfa;
+    background: rgba(196, 108, 96, 0.2);
+    color: var(--color-accent-400);
   }
 
   .category-btn.ai-btn.active::before {
-    background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+    background: var(--color-accent-500);
   }
 
   .category-btn.active::before {
