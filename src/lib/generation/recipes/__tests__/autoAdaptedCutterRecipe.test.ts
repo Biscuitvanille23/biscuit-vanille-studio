@@ -13,6 +13,14 @@ function thinDetailError(): CutterGenerationError {
   );
 }
 
+function topologyError(): CutterGenerationError {
+  return new CutterGenerationError(
+    'OFFSET_FAILED',
+    'The polygon offset changes topology between height layers.',
+    { field: 'geometry' }
+  );
+}
+
 type CutterDocument = Parameters<typeof cutterRecipe.generate>[0];
 
 function documentWith(parameters: Partial<CutterDesignParameters>): CutterDocument {
@@ -85,6 +93,29 @@ describe('createAutoAdaptedCutterRecipe', () => {
     await expect(recipe.generate(documentWith({ taperAngle: 0, wallThickness: 0.4 }), context()))
       .rejects.toThrow(/0,4 mm/);
     expect(generate).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries topology failures by stepping the taper angle down first', async () => {
+    const seen: CutterDesignParameters[] = [];
+    const base = baseRecipe(async candidate => {
+      seen.push({ ...candidate.parameters });
+      if (seen.length === 1) throw topologyError();
+      return [];
+    });
+    const onAdapted = vi.fn();
+    const recipe = createAutoAdaptedCutterRecipe(base, onAdapted);
+    await recipe.generate(documentWith({ taperAngle: 10, wallThickness: 0.8 }), context());
+    expect(seen[0].taperAngle).toBe(10);
+    expect(seen[1].taperAngle).toBe(7);
+    expect(seen[1].wallThickness).toBe(0.8);
+    expect(onAdapted).toHaveBeenCalledWith({ wallThickness: 0.8, taperAngle: 7, attempts: 2 });
+  });
+
+  it('rethrows unresolved topology errors instead of a misleading fine-detail message', async () => {
+    const base = baseRecipe(async () => { throw topologyError(); });
+    const recipe = createAutoAdaptedCutterRecipe(base);
+    await expect(recipe.generate(documentWith({ taperAngle: 0, wallThickness: 0.4 }), context()))
+      .rejects.toThrow(/changes topology between height layers/);
   });
 
   it('never modifies client dimensions while retrying', async () => {

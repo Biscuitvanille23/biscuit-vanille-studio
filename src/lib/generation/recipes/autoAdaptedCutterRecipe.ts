@@ -3,6 +3,7 @@ import type { GeneratedArtifact } from '../../domain/generatedArtifact';
 import type { GenerationContext, GenerationRecipe } from '../generationRecipe';
 import type { CutterGenerationError as CutterGenerationErrorType } from '../../utils/generationValidation';
 import { CutterGenerationError } from '../../utils/generationValidation';
+import { removeBackgroundSheet } from '../../import/subjectSelection';
 
 /**
  * Volet B — automatic fine-detail adaptation, layered above the generation
@@ -12,7 +13,7 @@ import { CutterGenerationError } from '../../utils/generationValidation';
  * dimensions (targetSize, heights) are never modified.
  */
 
-const ANGLE_LADDER = [7, 5, 3, 0] as const;
+const ANGLE_LADDER = [10, 7, 5, 3, 0] as const;
 /** Quality floor first (0.8 mm), then the durable 0.4 mm nozzle floor. */
 const THICKNESS_FLOOR_LADDER = [0.8, 0.4] as const;
 export const MAX_AUTO_ADAPTATION_ATTEMPTS = 6;
@@ -30,6 +31,21 @@ function isThinDetailFailure(error: unknown): boolean {
   return error instanceof CutterGenerationError
     && error.code === 'OFFSET_FAILED'
     && error.message.includes('trop fin');
+}
+
+/**
+ * A taper too steep for the artwork can close or split fine contours on the
+ * widened top layer, changing contour counts between height layers. Softer
+ * tapers shrink that top offset and restore matching layers.
+ */
+function isTopologyFailure(error: unknown): boolean {
+  return error instanceof CutterGenerationError
+    && error.code === 'OFFSET_FAILED'
+    && error.message.includes('changes topology between height layers');
+}
+
+function isAdaptableFailure(error: unknown): boolean {
+  return isThinDetailFailure(error) || isTopologyFailure(error);
 }
 
 /** Next softer setting, or null when both printable floors are reached. */
@@ -63,6 +79,20 @@ export function tooFineDetailsError(minFeatureWidthMm: unknown): CutterGeneratio
 }
 
 /**
+ * Raster tracers also trace the background sheet; drop it at generation time
+ * (never in the stored sketch). Failures fall back to the original sketch so
+ * error behavior matches the base recipe.
+ */
+function sketchForGeneration(document: CutterDocument): string {
+  if (document.source?.type !== 'raster') return document.sketch.svg;
+  try {
+    return removeBackgroundSheet(document.sketch.svg).svg;
+  } catch {
+    return document.sketch.svg;
+  }
+}
+
+/**
  * Cutter recipe wrapper: retries generation on thin-detail failures, stepping
  * the taper angle down first, then the wall thickness, within the printable
  * floors. The caller is informed of the applied adaptation so the session can
@@ -89,9 +119,10 @@ export function createAutoAdaptedCutterRecipe(
       for (let attempt = 1; attempt <= MAX_AUTO_ADAPTATION_ATTEMPTS; attempt++) {
         context.signal.throwIfAborted();
         try {
-          const candidate = attempt === 1
+          const svg = sketchForGeneration(document);
+          const candidate = attempt === 1 && svg === document.sketch.svg
             ? document
-            : { ...document, parameters: { ...working } };
+            : { ...document, sketch: { ...document.sketch, svg }, parameters: { ...working } };
           const artifacts = await base.generate(candidate, context);
           if (attempt > 1) {
             onAdapted?.({ wallThickness: working.wallThickness, taperAngle: working.taperAngle, attempts: attempt });
@@ -99,13 +130,13 @@ export function createAutoAdaptedCutterRecipe(
           return artifacts;
         } catch (error: unknown) {
           lastError = error;
-          if (!isThinDetailFailure(error) || attempt === MAX_AUTO_ADAPTATION_ATTEMPTS) break;
+          if (!isAdaptableFailure(error) || attempt === MAX_AUTO_ADAPTATION_ATTEMPTS) break;
           const next = nextSofterParameters(working);
           if (next === null) break;
           working = { ...working, ...next };
         }
       }
-      if (isThinDetailFailure(lastError)) {
+      if (isAdaptableFailure(lastError) && !isTopologyFailure(lastError)) {
         const width = lastError instanceof CutterGenerationError
           ? lastError.details?.minFeatureWidthMm
           : undefined;
