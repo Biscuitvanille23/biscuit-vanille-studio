@@ -13,21 +13,23 @@
 
 - Palette : crème/beige, brun doux, caramel (actions primaires), vieux rose poudré (accents, focus, boutons IA). Thèmes clair + sombre via variables CSS (noms inchangés).
 - Typo : serif douce pour titres, sans lisible pour le corps, chargée via `index.html`.
-- Interface simplifiée (volet D) en place : bouton « Télécharger le STL » + accès « Réglages » sous l'aperçu 3D ; section « Réglages avancés » repliée par défaut, sections clés ouvertes ; rien n'a été supprimé.
+- Interface simplifiée (volet D) en place : bouton « Télécharger le STL » + accès « Réglages » sous l'aperçu 3D ; « Réglages avancés » replié par défaut, sections clés ouvertes ; rien n'a été supprimé.
 
 ## Decisions, constraints & rationale
 
-- Contraintes permanentes : ne rien supprimer (outils, réglages, import/export, revue guidée), compatibilité STL préservée, ne pas modifier le moteur 3D interne ni l'export STL.
-- **Plan global en 4 volets : validé par l'utilisateur, puis implémenté et vérifié** (tests, types, build OK).
-  - **A — Import auto** : détection automatique dessin contrasté vs photo dans `handleFileUpload` ; dessin → génération 3D immédiate ; photo → préparation guidée existante présentée comme confirmation. Nouveau préréglage « Automatique » par défaut, sélecteur manuel replié dans « Options d'importation » (libellés et étiquette « Préréglage de vectorisation » conservés pour les tests). Échec d'analyse → repli « Dessin contrasté ». Même détection appliquée à la revectorisation. Validation de fichier (>10 Mo) protégée dans le bloc géré pour afficher l'erreur proprement.
-  - **B — Adaptation auto des détails fins** : recette enveloppante au-dessus de la recette cutter (moteur intact) ; réessais max 6 : angle d'inclinaison 7→5→3→0° puis épaisseur jusqu'aux planchers (0,8 mm puis 0,4 mm). Dimensions client jamais modifiées. Message discret d'ajustement, annulable via Annuler, réinitialisé à chaque import/session. Détail < 0,4 mm : erreur claire en français, aucun STL défectueux.
-  - **C — Profil effilé par défaut** : nouveau profil « Effilé » (paroi tranchante 0,8 mm, évasement 10°) = défaut des nouveaux projets ; profils Fin/Standard/Robuste conservés. Aucun ID de profil stocké dans les projets (profils déduits des valeurs) → projets existants inchangés.
-- Performance : classifieur et module d'adaptation chargés dynamiquement pour respecter le budget de bundle principal (200 Ko ; build à 197 Ko). Le wrapper évite tout import statique de la recette cutter (moteur lourd).
-- Tooling : pnpm obligatoire (npm install échoue). Suite : 1 260 tests verts.
-- Tests : l'étoile de la bibliothèque génère désormais une pièce ; vraies erreurs (forme vide, fichier corrompu, détail < 0,4 mm) toujours signalées ; avertissement « trop fine » retiré pour 0,8 mm (plancher qualité voulu). Snapshots défauts/profils mis à jour.
-- ⚠️ Connu : la suite de tests complète peut montrer des échecs variables sous forte parallélisation (charge préexistante, indépendant du code) — chaque fichier passe isolé ou sans parallélisme.
+- Contraintes permanentes : ne rien supprimer (outils, réglages, import/export, revue guidée), compatibilité STL préservée, ne pas modifier le moteur 3D interne ni l'export STL. Interdictions client : ne pas contourner les erreurs, ne pas remplacer les silhouettes complexes par des formes simples.
+- **Plan en 4 volets (A–D) : validé, implémenté, vérifié** (tests, types, build OK).
+  - **A — Import auto** : détection dessin contrasté vs photo dans `handleFileUpload` ; préréglage « Automatique » par défaut, manuel replié dans « Options d'importation ». Échec d'analyse → repli « Dessin contrasté ». Revectorisation soumise à la même détection.
+  - **B — Adaptation auto** : recette enveloppante au-dessus de la recette cutter (moteur intact) ; réessais max 6 : inclinaison 7→5→3→0° puis épaisseur (0,8 puis 0,4 mm). Dimensions client jamais modifiées ; message d'ajustement annulable.
+  - **C — Profil effilé par défaut** : paroi tranchante 0,8 mm, évasement 10° ; profils Fin/Standard/Robuste conservés ; profils déduits des valeurs (aucun ID stocké) → projets existants inchangés.
+- Performance : classifieur et adaptation chargés dynamiquement (budget bundle 200 Ko ; build à 197 Ko). Wrapper sans import statique de la recette cutter.
+- Tooling : pnpm obligatoire (npm échoue). ~1 260 tests verts. Échecs variables sous forte parallélisation (préexistant) — chaque fichier passe isolé.
+- **Bug « boule de Noël » (ouvert, cause identifiée)** : erreur « The polygon offset changes topology between height layers ». Cause : avec le profil effilé, la paroi du haut (~5 mm après évasement 10°) ferme/scinde des contours fins (anneau, col) → différence de nombre de contours entre couches ; la garde du moteur bloque. L'adaptation (volet B) ne réagit pas encore à ce type d'échec. **Correction proposée (en attente d'OK client)** : étendre les réessais automatiques à ce cas — réduire l'angle par paliers (10→7→5→3→0°) puis l'épaisseur, même limite de 6 tentatives.
+- **Bug silhouette (jack.png, chien noir sur fond clair — ouvert, cause identifiée)** : le traceur produit toutes les zones y compris le fond (grand rectangle) ; le moteur génère une paroi par contour → le rectangle masque la silhouette. Devenu central depuis le volet A (les dessins N&B vont vers ce traçage). **Correction proposée (en attente d'OK client)** : étape de sélection du sujet après vectorisation — identifier le contour de fond (contient tous les autres, couvre l'image), le retirer avant génération ; formes multiples volontaires conservées, préparation photo guidée inchangée.
+- Mode de travail client exigé : analyser et **présenter causes + corrections avant toute modification du code**.
 
 ## Open questions & assumptions
 
-- Modernisation menus/layout (anciennement en attente) : potentiellement couverte par le volet D — à confirmer si d'autres retouches visuelles sont attendues.
+- Attente de validation client pour les corrections des deux bugs (topologie effilé ; suppression du contour de fond).
+- La modernisation menus/layout est possiblement couverte par le volet D — à confirmer si d'autres retouches visuelles sont attendues.
 - Aucune authentification ni stockage sécurisé impliqué dans ce projet (à confirmer).
