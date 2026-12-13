@@ -117,7 +117,7 @@ describe('createDesignDocumentStore', () => {
     expect(current.kind).toBe('cutter');
     expect(current.parameters).toMatchObject({ wallThickness: 1.4, targetSize: 90 });
     expect(current.updatedAt).toBe('2026-07-24T10:01:00.000Z');
-    expect(previous.parameters).toMatchObject({ wallThickness: 1, targetSize: 75 });
+    expect(previous.parameters).toMatchObject({ wallThickness: 0.8, targetSize: 75 });
     expect(current).not.toBe(previous);
     expect(current.parameters).not.toBe(previous.parameters);
     expectPersistentSnapshotFrozen(current);

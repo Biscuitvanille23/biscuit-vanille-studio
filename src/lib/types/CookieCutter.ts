@@ -50,10 +50,10 @@ export interface PrintabilityCheck {
 
 // Default parameters based on research
 export const DEFAULT_PARAMS: CookieCutterParams = {
-  wallThickness: 1.0,
+  wallThickness: 0.8,
   cuttingHeight: 12,
   totalHeight: 20,
-  taperAngle: 7,
+  taperAngle: 10,
   targetSize: 75,
   sizeMode: 'longest',
   handleStyle: 'round',

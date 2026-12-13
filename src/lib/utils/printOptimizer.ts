@@ -29,14 +29,6 @@ export function analyzeParameters(params: CookieCutterParams): OptimizationRepor
       suggestion: 'Walls below 0.8mm may break easily or fail to print',
       autoFix: { wallThickness: 0.8 }
     });
-  } else if (params.wallThickness < 1.0) {
-    issues.push({
-      severity: 'warning',
-      category: 'strength',
-      message: 'Wall thickness is on the thin side',
-      suggestion: 'Consider increasing to 1.0-1.2mm for better durability',
-      autoFix: { wallThickness: 1.0 }
-    });
   } else if (params.wallThickness > 2.0) {
     issues.push({
       severity: 'warning',

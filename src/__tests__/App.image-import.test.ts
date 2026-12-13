@@ -56,12 +56,12 @@ beforeEach(() => {
   HTMLDialogElement.prototype.close = function () { this.open = false; };
 });
 afterEach(async () => { if (app) await unmount(app); vi.restoreAllMocks(); app = undefined; document.body.innerHTML = ''; setParams({ ...DEFAULT_PARAMS }); });
-it('shows an explicit contrast default and photo choice before importing', async () => {
+it('offers an automatic default plus explicit contrast and photo choices before importing', async () => {
   setup();
   await vi.waitFor(() => expect(document.querySelector('select[aria-label="Préréglage de vectorisation"]')).not.toBeNull());
   const select = document.querySelector<HTMLSelectElement>('select[aria-label="Préréglage de vectorisation"]')!;
-  expect(select.value).toBe('contrast');
-  expect([...select.options].map(option => option.textContent)).toEqual(['Dessin contrasté', 'Photo — préparation guidée']);
+  expect(select.value).toBe('auto');
+  expect([...select.options].map(option => option.textContent)).toEqual(['Automatique', 'Dessin contrasté', 'Photo — préparation guidée']);
 });
 
 function choosePreset(value: string) {

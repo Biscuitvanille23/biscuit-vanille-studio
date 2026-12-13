@@ -13,6 +13,7 @@ import type { DesignDocument } from '../../../domain/designDocument';
 const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 120 120"><path d="M0 0 L100 0 L100 100 L0 100 Z"/><path d="M35 35 L65 35 L65 65 L35 65 Z"/></svg>';
 const bridge = { id: 'bridge-1', from: { x: 0, y: 50 }, to: { x: 35, y: 50 }, widthMm: 2 };
 const profiles = [
+  { id: 'tapered', label: 'Effilé (défaut)', wallThickness: 0.8, taperAngle: 10 },
   { id: 'thin', label: 'Fin', wallThickness: 0.8, taperAngle: 5 },
   { id: 'standard', label: 'Standard', wallThickness: 1, taperAngle: 7 },
   { id: 'robust', label: 'Robuste', wallThickness: 1.5, taperAngle: 10 }
@@ -29,12 +30,12 @@ afterEach(async () => {
   resetParams();
 });
 
-function setup(version: 1 | 2 = 1, wallThickness = 1.3) {
+function setup(version: 1 | 2 = 1, wallThickness = 1.3, taperAngle?: number) {
   const base = createDesignDocument({ name: 'Wall fixture', kind: 'cutter', source: { type: 'svg', fileName: 'island.svg', svg } });
   if (base.kind !== 'cutter') throw new Error('Expected Cutter fixture');
   const withParameters = {
     ...base,
-    parameters: { ...base.parameters, wallThickness, cuttingHeight: 16, totalHeight: 26, handleHeight: 10, targetSize: 90 }
+    parameters: { ...base.parameters, wallThickness, taperAngle: taperAngle ?? base.parameters.taperAngle, cuttingHeight: 16, totalHeight: 26, handleHeight: 10, targetSize: 90 }
   };
   const initialDocument: DesignDocument = version === 2
     ? { ...withParameters, schemaVersion: 2, bridges: [bridge] }
@@ -86,7 +87,7 @@ describe('wall profiles use current document values, not a saved profile name', 
     expect(session.getDocument()).toBe(initial);
     expect(schedule).not.toHaveBeenCalled();
     expect(document.querySelector('[data-wall-profile-status]')?.textContent).toContain('Personnalisé');
-    expect(profiles.map(p => profileButton(p.id).getAttribute('aria-pressed'))).toEqual(['false', 'false', 'false']);
+    expect(profiles.map(p => profileButton(p.id).getAttribute('aria-pressed'))).toEqual(['false', 'false', 'false', 'false']);
     session.updateParameters('cutter', { wallThickness: 0.8, taperAngle: 5 });
     await tick();
     expect(profileButton('thin').getAttribute('aria-pressed')).toBe('true');
@@ -109,7 +110,7 @@ describe('wall profiles use current document values, not a saved profile name', 
   });
 
   it('keeps an existing Standard document unchanged when the already active profile is clicked', async () => {
-    const { session, schedule } = setup(1, 1);
+    const { session, schedule } = setup(1, 1, 7);
     const before = session.getDocument();
     profileButton('standard').click();
     await tick();

@@ -62,10 +62,10 @@ interface ExpectedDesignParametersV1<TMode extends 'cutter' | 'stamp'> {
 }
 
 const EXPECTED_CUTTER_PARAMETERS_V1 = {
-  wallThickness: 1,
+  wallThickness: 0.8,
   cuttingHeight: 12,
   totalHeight: 20,
-  taperAngle: 7,
+  taperAngle: 10,
   targetSize: 75,
   sizeMode: 'longest',
   handleStyle: 'round',

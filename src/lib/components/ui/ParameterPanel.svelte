@@ -83,7 +83,7 @@
     <HandleSection />
   </ParameterAccordion>
 
-  <ParameterAccordion id="advanced" title="Avancé" description="Fonctions de génération facultatives" open={false}>
+  <ParameterAccordion id="advanced" title="Réglages avancés" description="Fonctions de génération facultatives" open={false}>
     <AdvancedSection />
   </ParameterAccordion>
 </section>

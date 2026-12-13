@@ -4,24 +4,30 @@
   export let disabled = false;
 </script>
 <section aria-label="Réglages de vectorisation">
-  <label>Préréglage de vectorisation
-    <select aria-label="Préréglage de vectorisation" value={preset} on:change={event => preset = event.currentTarget.value as TracingPresetId} {disabled}>
-      {#each TRACING_PRESETS as option}<option value={option.id}>{option.label}</option>{/each}
-    </select>
-  </label>
-  <div class="desktop-help">
-    <p>{TRACING_PRESETS.find(option => option.id === preset)?.description}</p>
-    <p>Images raster uniquement. Le SVG importé reste inchangé. Le choix ne modifie pas le dessin existant sans action explicite.</p>
-  </div>
-  <details class="mobile-help">
-    <summary>Comprendre ce préréglage</summary>
-    <p>{TRACING_PRESETS.find(option => option.id === preset)?.description}</p>
-    <p>Images raster uniquement. Le SVG importé reste inchangé. Le choix ne modifie pas le dessin existant sans action explicite.</p>
+  <details class="import-options">
+    <summary>Options d'importation</summary>
+    <label>Préréglage de vectorisation
+      <select aria-label="Préréglage de vectorisation" value={preset} on:change={event => preset = event.currentTarget.value as TracingPresetId} {disabled}>
+        {#each TRACING_PRESETS as option}<option value={option.id}>{option.label}</option>{/each}
+      </select>
+    </label>
+    <div class="desktop-help">
+      <p>{TRACING_PRESETS.find(option => option.id === preset)?.description}</p>
+      <p>Images raster uniquement. Le SVG importé reste inchangé. Le choix ne modifie pas le dessin existant sans action explicite.</p>
+    </div>
+    <details class="mobile-help">
+      <summary>Comprendre ce préréglage</summary>
+      <p>{TRACING_PRESETS.find(option => option.id === preset)?.description}</p>
+      <p>Images raster uniquement. Le SVG importé reste inchangé. Le choix ne modifie pas le dessin existant sans action explicite.</p>
+    </details>
   </details>
 </section>
 <style>
   section { margin-bottom: var(--spacing-4); }
-  label { display: grid; gap: var(--spacing-2); }
+  .import-options summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--text-primary); }
+  .import-options summary::after { content: '▾'; margin-left: auto; padding: 0 var(--spacing-2); }
+  .import-options[open] summary::after { content: '▴'; }
+  .import-options > label { display: grid; gap: var(--spacing-2); margin-top: var(--spacing-2); }
   select { width: 100%; min-height: 44px; color: var(--text-primary); background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; }
   p { color: var(--text-muted); font-size: var(--font-size-sm); }
   .mobile-help { display: none; }

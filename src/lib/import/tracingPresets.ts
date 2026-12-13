@@ -1,8 +1,9 @@
 import type { VectorizationOptions } from '../utils/imageWorkerProtocol';
 
-export type TracingPresetId = 'contrast' | 'photo';
-export const DEFAULT_TRACING_PRESET: TracingPresetId = 'contrast';
+export type TracingPresetId = 'auto' | 'contrast' | 'photo';
+export const DEFAULT_TRACING_PRESET: TracingPresetId = 'auto';
 export const TRACING_PRESETS = Object.freeze([
+  Object.freeze({ id: 'auto' as const, label: 'Automatique', description: 'Dessin contrasté importé directement ; photo confirmée dans la préparation guidée.' }),
   Object.freeze({ id: 'contrast' as const, label: 'Dessin contrasté', description: 'Réglages historiques : détails conservés, sans lissage.' }),
   Object.freeze({ id: 'photo' as const, label: 'Photo — préparation guidée', description: 'Recadrage, seuil et aperçu à confirmer. Les trous sont conservés ; leur remplissage reste un choix explicite.' })
 ]);
@@ -16,6 +17,7 @@ const photo: VectorizationOptions = Object.freeze({ ...contrast, blurradius: 0, 
 /** Fixed palettes (no random sampling) make each choice reproducible. */
 export function tracingOptions(preset: TracingPresetId = DEFAULT_TRACING_PRESET): VectorizationOptions {
   switch (preset) {
+    case 'auto': return contrast;
     case 'contrast': return contrast;
     case 'photo': return photo;
     default: throw new Error('Unknown vectorization preset.');

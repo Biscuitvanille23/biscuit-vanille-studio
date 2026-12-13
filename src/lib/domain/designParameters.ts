@@ -48,10 +48,10 @@ export type ActiveDesignParametersByKind = Omit<DesignParametersByKind, 'multi-c
 };
 
 export const DEFAULT_CUTTER_PARAMETERS_V1: CutterDesignParameters = Object.freeze({
-  wallThickness: 1,
+  wallThickness: 0.8,
   cuttingHeight: 12,
   totalHeight: 20,
-  taperAngle: 7,
+  taperAngle: 10,
   targetSize: 75,
   sizeMode: 'longest',
   handleStyle: 'round',

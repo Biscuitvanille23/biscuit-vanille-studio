@@ -7,6 +7,7 @@
   import { DEFAULT_TRACING_PRESET, TRACING_PRESETS, type TracingPresetId } from './lib/import/tracingPresets';
 
   import { importImage, clipboardImageFiles, isEditablePasteTarget, selectSingleImage } from './lib/import/imageImport';
+  import { classifyRasterImage } from './lib/import/imageClassification';
   import ParameterPanel from './lib/components/ui/ParameterPanel.svelte';
   import ThreeViewer from './lib/components/viewer/ThreeViewer.svelte';
   import ShapeLibrary from './lib/components/ui/ShapeLibrary.svelte';
@@ -49,7 +50,7 @@
   import { disposeObject3D } from './lib/utils/disposeThree';
   import { createGenerationOrchestrator } from './lib/generation/generationOrchestrator';
   import { RecipeRegistry } from './lib/generation/recipeRegistry';
-  import {
+    import {
     isGenerationPending,
     type GenerationResult,
     type GenerationState
@@ -120,6 +121,7 @@
   let sessionRaster: { file: File; epoch: number } | null = null;
   let retracingSnapshot: ReturnType<typeof session.getDocument> = null;
   let importError: string | null = null;
+  let autoAdaptationNotice: string | null = null;
   const THEME_STORAGE_KEY = 'cookie-cutter-theme';
   let publishedGenerationResult: GenerationResult | null = null;
   let scheduledProjectEpoch = -1;
@@ -202,9 +204,23 @@
   const disposedExternalObjects = new WeakSet<THREE.Object3D>();
 
   const recipeRegistry = new RecipeRegistry();
-  recipeRegistry.register('cutter', async () =>
-    (await import('./lib/generation/recipes/cutterRecipe')).cutterRecipe
-  );
+  recipeRegistry.register('cutter', async () => {
+    const [recipeModule, cutterModule] = await Promise.all([
+      import('./lib/generation/recipes/autoAdaptedCutterRecipe'),
+      import('./lib/generation/recipes/cutterRecipe')
+    ]);
+    return recipeModule.createAutoAdaptedCutterRecipe(cutterModule.cutterRecipe, adaptation => {
+      if (!alive) return;
+      // Mirror the automatic adaptation into the session document (undoable),
+      // keeping the silent engine retry visible as a discreet message.
+      autoAdaptationNotice = `Détails trop fins : angle réduit à ${adaptation.taperAngle}° et paroi à ${adaptation.wallThickness.toFixed(1)} mm pour une impression réussie.`;
+      const document = session.getDocument();
+      if (!document || document.kind !== 'cutter') return;
+      try {
+        session.updateParameters('cutter', { taperAngle: adaptation.taperAngle, wallThickness: adaptation.wallThickness });
+      } catch { /* Parameter validation keeps the document safe; the notice stays. */ }
+    });
+  });
   recipeRegistry.register('multi-cutter', async () =>
     (await import('./lib/generation/recipes/multiCutterRecipe')).multiCutterRecipe
   );
@@ -684,6 +700,21 @@
   async function handleFileUpload(event: CustomEvent<File>) {
     const file = event.detail;
     cancelImageImport();
+    // Automatic import: drawings generate immediately; photos keep the guided review.
+    if (tracingPreset === 'auto') {
+      try {
+        importError = null;
+        if (validateImageFile(file) !== 'image/svg+xml') {
+          const kind = await classifyRasterImage(file);
+          if (!alive) return;
+          if (kind === 'photo') { stagePhoto(file, 'import'); return; }
+        }
+      } catch (cause) {
+        if (alive) importError = cause instanceof Error ? cause.message : 'Image invalide.';
+        return;
+      }
+      return void await importWithPreset(file, 'contrast');
+    }
     if (tracingPreset === 'photo') {
       try {
         importError = null;
@@ -693,6 +724,11 @@
         return;
       }
     }
+    await importWithPreset(file, tracingPreset);
+  }
+
+  async function importWithPreset(file: File, preset: TracingPresetId) {
+    autoAdaptationNotice = null;
     const revision = sourceRevision;
     const epoch = session.getSessionEpoch();
     const controller = new AbortController();
@@ -700,7 +736,6 @@
     importError = null;
     $error = null;
     importPending = true;
-    const preset = tracingPreset;
     pendingPreset = preset;
     const current = () => alive && !controller.signal.aborted && revision === sourceRevision && epoch === session.getSessionEpoch();
     // Keep all operation data local until the guarded session replacement.
@@ -730,9 +765,13 @@
       stagePhoto(raster.file, 'retrace');
       return;
     }
+    if (tracingPreset === 'auto') {
+      importError = null;
+      if (await classifyRasterImage(raster.file) === 'photo') { stagePhoto(raster.file, 'retrace'); return; }
+    }
     const revision = sourceRevision;
     const controller = new AbortController();
-    const preset = tracingPreset;
+    const preset: TracingPresetId = 'contrast';
     pendingPreset = preset;
     vectorizationController = controller;
     retracingSnapshot = snapshot;
@@ -1264,6 +1303,9 @@
         </section>
       {/if}
       <div class="panel-content" class:mobile-start={!$session && activeCategory === 'upload' && photoDraft === null && !importPending} bind:this={panelContent}>
+        {#if autoAdaptationNotice}
+          <p class="auto-adaptation-notice" role="status">{autoAdaptationNotice}</p>
+        {/if}
         {#if importPending}
           <div class="image-import-progress">
             <p role="status" aria-live="polite">Importation de l’image… {TRACING_PRESETS.find(option => option.id === pendingPreset)?.label}</p>
@@ -1540,6 +1582,10 @@
             <small>largeur × profondeur × hauteur</small>
           </div>
         {/if}
+        <div class="viewer-actions">
+          <button type="button" class="btn-download" disabled={!geometryExportAvailable} on:click={handleExport}>Télécharger le STL</button>
+          <button type="button" class="btn-ghost" on:click={() => selectMobileCategory('params')}>Réglages</button>
+        </div>
       {:else}
         <div class="empty-state">
           <div class="empty-icon">
@@ -1566,6 +1612,59 @@
 </main>
 
 <style>
+  .viewer-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-3);
+    padding: var(--spacing-3);
+  }
+
+  .btn-download {
+    min-height: 44px;
+    padding: 0 var(--spacing-5);
+    border: none;
+    border-radius: var(--radius-md);
+    background: var(--color-primary-600);
+    color: var(--text-on-brand, #fff);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+  }
+
+  .btn-download:hover:enabled {
+    background: var(--color-primary-700);
+  }
+
+  .btn-download:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-ghost {
+    min-height: 44px;
+    padding: 0 var(--spacing-4);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  .btn-ghost:hover {
+    background: var(--surface-callout);
+  }
+
+  .auto-adaptation-notice {
+    margin: 0;
+    padding: var(--spacing-2) var(--spacing-3);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--surface-elevated);
+    color: var(--text-muted);
+    font-size: var(--font-size-sm);
+    line-height: 1.4;
+  }
+
   /* ============================================
      GLOBAL OVERRIDES
      ============================================ */

@@ -4,6 +4,7 @@ export type WallProfileParameters = Pick<CutterDesignParameters, 'wallThickness'
 
 /** Explicit settings only: not a new geometry recipe or a mechanical guarantee. */
 export const WALL_PROFILES = Object.freeze([
+  Object.freeze({ id: 'tapered', label: 'Effilé (défaut)', parameters: Object.freeze({ wallThickness: 0.8, taperAngle: 10 }) }),
   Object.freeze({ id: 'thin', label: 'Fin', parameters: Object.freeze({ wallThickness: 0.8, taperAngle: 5 }) }),
   Object.freeze({ id: 'standard', label: 'Standard', parameters: Object.freeze({ wallThickness: 1, taperAngle: 7 }) }),
   Object.freeze({ id: 'robust', label: 'Robuste', parameters: Object.freeze({ wallThickness: 1.5, taperAngle: 10 }) })
