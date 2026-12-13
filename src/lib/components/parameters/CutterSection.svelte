@@ -9,6 +9,9 @@
   import { WALL_PROFILES, matchingWallProfile } from '../../domain/wallProfiles';
 
   const activeProfile = $derived(matchingWallProfile($params));
+  const minFeatureWidth = $derived(
+    $params.wallThickness + 2 * Math.tan(($params.taperAngle * Math.PI) / 180) * $params.cuttingHeight
+  );
   const describedBy = (field: string) =>
     $parameterErrorField === field ? `${field}-hint ${field}-error` : `${field}-hint`;
 </script>
@@ -34,6 +37,11 @@
   <p id="wall-profiles-hint" class="param-hint">
     Ces profils règlent uniquement l’épaisseur et l’angle. Les hauteurs, la poignée et les ponts restent inchangés.
     Ajustez librement les valeurs ci-dessous. Réglages indicatifs, sans certification de solidité ou de sécurité alimentaire.
+  </p>
+  <p class="param-hint" data-min-feature-width role="status">
+    Avec ces réglages, chaque détail de la forme (bras d’étoile, pétale…) doit mesurer au moins
+    <strong>{minFeatureWidth.toFixed(2)} mm</strong> de large pour être découpé. Si un détail est plus fin,
+    réduisez l’épaisseur, l’angle ou la hauteur de découpe, ou agrandissez la forme.
   </p>
 </fieldset>
 

@@ -824,6 +824,20 @@ export async function createTaperedWallGeometry(
   ] as const;
   for (const [layer, paths] of layers) {
     if (paths.length === 0) {
+      const topWallWidth = 2 * topHalfThickness;
+      const isInnerCollapse = layer === 'bottomInner' || layer === 'topInner';
+      if (isInnerCollapse) {
+        const minWidth = layer === 'topInner' ? topWallWidth : options.wallThickness;
+        const reason =
+          layer === 'topInner'
+            ? `Avec l'angle de dépouille actuel, la paroi mesure ${topWallWidth.toFixed(2)} mm de large au sommet.`
+            : `L'épaisseur de paroi demandée (${options.wallThickness.toFixed(2)} mm) est trop large pour ce détail.`;
+        throw generationError(
+          'OFFSET_FAILED',
+          `Un détail de la forme est trop fin pour être découpé. ${reason} Les détails de la forme doivent mesurer au moins ${minWidth.toFixed(2)} mm de large. Réduisez l'angle de dépouille ou l'épaisseur de la paroi, ou agrandissez la forme.`,
+          { layer, wallThickness: options.wallThickness, taperAngle: options.taperAngle, minFeatureWidthMm: minWidth }
+        );
+      }
       throw generationError(
         'OFFSET_FAILED',
         'The contour is too small for the requested wall and taper.',

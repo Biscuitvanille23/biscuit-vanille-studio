@@ -23,6 +23,7 @@
     publishGenerationState,
     generationState
   } from './lib/stores/cookieCutterStore';
+  import { GENERATION_LIMITS } from './lib/utils/generationValidation';
   import ProjectManager from './lib/components/ui/ProjectManager.svelte';
   import RecoveryPanel from './lib/components/ui/RecoveryPanel.svelte';
   import { createProjectRecovery } from './lib/projects/projectRecovery';
@@ -124,6 +125,43 @@
   let scheduledProjectEpoch = -1;
   const generatedMeshEpochs = new WeakMap<THREE.Object3D, number>();
   let externalExport: { mesh: ModelObject; params: Readonly<CookieCutterParams> | undefined; current: () => boolean } | null = null;
+
+  type ThinFeatureAdvice = {
+    readonly suggested: Readonly<CookieCutterParams>;
+    readonly minFeatureWidthMm: number;
+  };
+  // Suggests softer settings that fit the current shape; never applied without consent.
+  function thinFeatureAdvice(
+    document: DesignDocument | null,
+    errorMessage: string | null
+  ): ThinFeatureAdvice | null {
+    if (!document || !errorMessage?.includes('trop fin')) return null;
+    const fallback: Readonly<CookieCutterParams> = documentParametersToLegacy(document);
+    const suggested: CookieCutterParams = { ...fallback };
+    const height = suggested.cuttingHeight;
+    const rad = (degrees: number) => (degrees * Math.PI) / 180;
+    const minFeature = (angleDeg: number, thickness: number) =>
+      thickness + 2 * Math.tan(rad(angleDeg)) * height;
+    const widestSafeAngle = (thickness: number) =>
+      (Math.atan((Math.max(fallback.targetSize, 10) / 4 - thickness) / (2 * height)) * 180) / Math.PI;
+    const clampTaper = (value: number) => Math.min(Math.max(value, GENERATION_LIMITS.minTaperAngle), 15);
+    // Keep the user's taper when it already fits; otherwise soften angle then thickness.
+    if (minFeature(suggested.taperAngle, suggested.wallThickness) > fallback.targetSize / 4) {
+      const angle = clampTaper(widestSafeAngle(suggested.wallThickness));
+      suggested.taperAngle = angle;
+      if (minFeature(angle, suggested.wallThickness) > fallback.targetSize / 4) {
+        suggested.wallThickness = Math.max(
+          GENERATION_LIMITS.minWallThickness,
+          Math.min(suggested.wallThickness, fallback.targetSize / 4 - 2 * Math.tan(rad(angle)) * height)
+        );
+      }
+    }
+    if (suggested.taperAngle === fallback.taperAngle && suggested.wallThickness === fallback.wallThickness) {
+      return null;
+    }
+    return { suggested, minFeatureWidthMm: minFeature(suggested.taperAngle, suggested.wallThickness) };
+  }
+  $: thinAdvice = thinFeatureAdvice($session ?? null, $generationState.error?.message ?? null);
 
   function geometryKey(document: DesignDocument): string {
     // Match the integration's semantic generation key, not name/timestamps/view.
@@ -1194,6 +1232,16 @@
           <div>
             <strong>Erreur</strong>
             <p>{importError ?? $error}</p>
+            {#if !importError && thinAdvice}
+              <p class="advice-line">
+                Réglages compatibles suggérés : épaisseur {thinAdvice.suggested.wallThickness.toFixed(1)} mm ·
+                angle {thinAdvice.suggested.taperAngle}° (détail minimal requis :
+                {thinAdvice.minFeatureWidthMm.toFixed(2)} mm)
+              </p>
+              <button type="button" class="btn btn-sm" on:click={() => updateParams({ ...thinAdvice.suggested })}>
+                Appliquer ces réglages
+              </button>
+            {/if}
           </div>
         </div>
       {/if}
@@ -1869,9 +1917,23 @@
   }
 
   .alert-error {
-    background: #fef2f2;
+    background: var(--color-error-light);
     border-left: 4px solid var(--color-error);
-    color: #991b1b;
+    color: var(--text-error);
+  }
+
+  .advice-line {
+    margin-top: var(--spacing-2) !important;
+  }
+
+  .alert .btn {
+    margin-top: var(--spacing-2);
+    background: var(--color-primary-600);
+    color: var(--text-on-brand);
+  }
+
+  .alert .btn:hover {
+    background: var(--color-primary-700);
   }
 
   .alert svg {

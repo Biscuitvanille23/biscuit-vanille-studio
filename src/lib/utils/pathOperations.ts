@@ -392,7 +392,7 @@ export async function createCutterWalls(
   if (inner.length === 0) {
     throw new CutterGenerationError(
       'OFFSET_FAILED',
-      'The contour is too small for the requested wall thickness.',
+      `Un détail de la forme est trop fin pour être découpé. Avec l'épaisseur de paroi choisie (${wallThickness.toFixed(2)} mm), les détails de la forme doivent mesurer au moins ${wallThickness.toFixed(2)} mm de large. Réduisez l'épaisseur de la paroi ou agrandissez la forme.`,
       { side: 'inner', wallThickness }
     );
   }
