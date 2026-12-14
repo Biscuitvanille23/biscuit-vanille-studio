@@ -3,6 +3,7 @@ import type {
   ImageWorkerRequest,
   ImageWorkerResponse
 } from '../lib/utils/imageWorkerProtocol';
+import { flattenAlphaChannel } from '../lib/import/alphaMask';
 
 const cancelledRequests = new Set<string>();
 const scope = self as unknown as {
@@ -48,10 +49,17 @@ scope.onmessage = (event: MessageEvent<ImageWorkerRequest>) => {
     }
 
     const tracer = new ImageTracer();
+    const { data } = flattenAlphaChannel({
+      width: request.width,
+      height: request.height,
+      data: request.pixels instanceof Uint8ClampedArray
+        ? request.pixels
+        : new Uint8ClampedArray(request.pixels)
+    });
     const imageData = {
       width: request.width,
       height: request.height,
-      data: new Uint8ClampedArray(request.pixels)
+      data
     } as ImageData;
     const svg = tracer.imageDataToSVG(imageData, request.options);
 
