@@ -35,6 +35,14 @@ describe('selectSubjectContours', () => {
     expect(selection.contours).toEqual([dog, eye, collar]);
   });
 
+  it('removes only strictly coincident contours while keeping distinct shapes', () => {
+    const shape = polygon([{ x: 10, y: 10 }, { x: 40, y: 10 }, { x: 25, y: 35 }]);
+    const duplicate = shape.map(point => ({ ...point }));
+    const distinct = polygon([{ x: 60, y: 10 }, { x: 90, y: 10 }, { x: 75, y: 35 }]);
+    expect(selectSubjectContours([shape, duplicate]).contours).toHaveLength(1);
+    expect(selectSubjectContours([shape, distinct]).contours).toHaveLength(2);
+  });
+
   it('preserves deliberate multi-shape compositions without a background sheet', () => {
     const left = polygon([{ x: 5, y: 10 }, { x: 45, y: 10 }, { x: 25, y: 40 }]);
     const right = polygon([{ x: 55, y: 10 }, { x: 95, y: 10 }, { x: 75, y: 40 }]);

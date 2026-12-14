@@ -179,7 +179,8 @@ async function createContourGeometry(
     Math.tan((params.taperAngle * Math.PI) / 180) * params.cuttingHeight;
   const seamWallThickness = params.wallThickness + taperOffset * 2;
   const topSpread = HANDLE_SPREAD[params.handleStyle as Exclude<HandleStyle, 'none'>];
-  const handleTaperAngle = Math.atan(topSpread / handleHeight) * (180 / Math.PI);
+  const naturalHandleTaperAngle = Math.atan(topSpread / handleHeight) * (180 / Math.PI);
+  const handleTaperAngle = Math.min(naturalHandleTaperAngle, params.taperAngle);
   let handle: THREE.BufferGeometry | null = null;
 
   try {

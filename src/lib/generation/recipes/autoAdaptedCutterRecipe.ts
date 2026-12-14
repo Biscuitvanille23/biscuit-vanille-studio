@@ -3,7 +3,7 @@ import type { GeneratedArtifact } from '../../domain/generatedArtifact';
 import type { GenerationContext, GenerationRecipe } from '../generationRecipe';
 import type { CutterGenerationError as CutterGenerationErrorType } from '../../utils/generationValidation';
 import { CutterGenerationError } from '../../utils/generationValidation';
-import { removeBackgroundSheet } from '../../import/subjectSelection';
+import { removeCutterDetails } from '../../import/subjectSelection';
 
 /**
  * Volet B — automatic fine-detail adaptation, layered above the generation
@@ -99,7 +99,7 @@ export function tooFineDetailsError(minFeatureWidthMm: unknown): CutterGeneratio
 function sketchForGeneration(document: CutterDocument): string {
   if (document.source?.type !== 'raster') return document.sketch.svg;
   try {
-    return removeBackgroundSheet(document.sketch.svg).svg;
+    return removeCutterDetails(document.sketch.svg).svg;
   } catch {
     return document.sketch.svg;
   }

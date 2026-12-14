@@ -2,13 +2,16 @@ import * as THREE from 'three';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ImageTracer } from 'imagetracer';
 import { tracingOptions } from '../tracingPresets';
-import { removeBackgroundSheet } from '../subjectSelection';
+import { removeBackgroundSheet, removeCutterDetails } from '../subjectSelection';
 import { createAutoAdaptedCutterRecipe } from '../../generation/recipes/autoAdaptedCutterRecipe';
 import { cutterRecipe } from '../../generation/recipes/cutterRecipe';
 import { createDefaultCutterParameters } from '../../domain/designParameters';
 import { parseDesignDocument } from '../../domain/documentValidation';
 import { generateCookieCutter } from '../../utils/cookieCutterGenerator';
+import { extractClosedContours } from '../../utils/contourExtraction';
 import { serializeSTL } from '../../utils/stlExporter';
+import { flattenAlphaChannel } from '../alphaMask';
+import { decodeRealPngFixture } from './decodeJackFixture';
 import { installSvgLoaderDomParserAdapter } from '../../utils/__tests__/svgDomTestSupport';
 import type { GenerationContext } from '../../generation/generationRecipe';
 
@@ -96,6 +99,31 @@ function rasterDocument(svg: string): Parameters<typeof cutterRecipe.generate>[0
     createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
   }) as Parameters<typeof cutterRecipe.generate>[0];
 }
+
+describe('real bauble import through the full production path', () => {
+  it('generates the real bauble after adapting its traced contours', async () => {
+    const image = decodeRealPngFixture('boule_de_noel.png');
+    const flattened = flattenAlphaChannel(image);
+    const traced = new ImageTracer().imageDataToSVG(
+      { width: image.width, height: image.height, data: flattened.data } as unknown as ImageData,
+      tracingOptions('contrast')
+    );
+    const { svg } = removeCutterDetails(traced);
+    const usefulContours = extractClosedContours(svg);
+    expect(usefulContours.length).toBeGreaterThanOrEqual(2);
+    const adaptations: Array<{ wallThickness: number; taperAngle: number; attempts: number }> = [];
+    const recipe = createAutoAdaptedCutterRecipe(cutterRecipe, adaptation => adaptations.push(adaptation));
+    const artifacts = await recipe.generate(rasterDocument(svg), context());
+    const built = meshes(artifacts[0].object);
+    expect(built).toHaveLength(usefulContours.length);
+    for (const mesh of built) expectWatertight(mesh);
+    const size = new THREE.Box3().setFromObject(artifacts[0].object).getSize(new THREE.Vector3());
+    expect(Math.max(size.x, size.z)).toBeCloseTo(75, 0);
+    expect(adaptations.length).toBeLessThanOrEqual(1);
+    const stl = serializeSTL(artifacts[0].object, true);
+    expect(typeof stl === 'string' ? stl.length : stl.byteLength).toBeGreaterThan(0);
+  }, 300000);
+});
 
 describe('raster imports through the full production path', () => {
   it('generates the dog silhouette, never the traced background rectangle', async () => {
